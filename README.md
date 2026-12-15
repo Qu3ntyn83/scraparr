@@ -5,6 +5,8 @@
 **Scraparr** ist ein Scraper für Filme und Serien **komplett auf Deutsch** von TMDB
 und legt alles so ab, dass **Emby oder Jellyfin** (und Kodi) es lokal einliest.
 
+Projektseite: [Scraparr auf powerscripting.de](https://powerscripting.de/projekte/scraparr.html)
+
 ## Was er macht
 
 | | Filme | Serien |
