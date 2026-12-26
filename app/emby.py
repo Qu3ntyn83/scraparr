@@ -1,11 +1,12 @@
 """Medienserver (Emby oder Jellyfin): Bibliothek auslesen, Abgleich mit Scraparr, gezielt einzelne Titel neu
 einlesen lassen. Jellyfin ist ein Emby-Fork mit fast gleicher API – Unterschiede: Anmelde-Header, Einzelabfrage
 von Items (/Items/{id}?userId= statt /Users/{id}/Items/{id}) und Erkennung über /System/Info/Public."""
+import json
 import os
 import re
 import time
 
-from . import config, db, pathmap
+from . import config, db, genres, pathmap
 from .http import SourceError, request
 
 _items_by_path: dict[str, str] = {}       # lokaler Pfad -> Emby-Item-ID (aus dem letzten Abgleich)
@@ -118,7 +119,7 @@ def items():
     while True:
         r = _req("GET", "/Items", params=_list_params({
             "Recursive": "true", "IncludeItemTypes": "Movie,Series", "StartIndex": start, "Limit": 1000,
-            "Fields": "Path,ProviderIds,OfficialRating,ProductionYear,Overview,OriginalTitle",
+            "Fields": "Path,ProviderIds,OfficialRating,ProductionYear,Overview,OriginalTitle,Genres",
             "EnableImageTypes": "Primary,Backdrop",
         })).json()
         batch = r.get("Items", [])
@@ -183,15 +184,37 @@ def _age(rating):
     return m.group(1) if m else None
 
 
+def _own_genres(row):
+    """Genres aus den gescrapten Daten (json_extract liefert JSON-Text)."""
+    try:
+        return json.loads(row.get("genres") or "[]") or []
+    except (TypeError, ValueError):
+        return []
+
+
+def _genre_issue(base, it, own=None):
+    """Weichen die Genres im Medienserver von der vereinheitlichten Liste ab? Maßgeblich sind die eigenen
+    gescrapten Genres; für Titel, die Scraparr nicht (fertig) kennt, die des Servers selbst."""
+    if not genres.active():
+        return None
+    have = [g for g in (it.get("Genres") or []) if g]
+    want = genres.normalize(own) or genres.normalize(have)
+    if not want or sorted(have) == sorted(want):
+        return None
+    return {**base, "type": "genres", "action": "emby_genres", "genres": want,
+            "text": f"Genres „{', '.join(have) or '–'}“ → „{', '.join(want)}“"}
+
+
 def sync():
     """-> Bericht {summary, issues[]}. Merkt sich die Emby-IDs für gezielte Refreshes."""
     data = items()
     _items_by_path.clear()
     ours_m = {os.path.normpath(r["path"]): r for r in db.query(
-        "SELECT id, path, title, year, fsk, tmdb_id, status FROM movies")}
+        "SELECT id, path, title, year, fsk, tmdb_id, status, json_extract(meta, '$.genres') AS genres FROM movies")}
     ours_s = {os.path.normpath(r["folder"]): r for r in db.query(
-        "SELECT id, folder, title, year, fsk, tmdb_id, tvdb_id, status FROM shows")}
-    issues, seen_m, seen_s = [], set(), set()
+        "SELECT id, folder, title, year, fsk, tmdb_id, tvdb_id, status, json_extract(meta, '$.genres') AS genres "
+        "FROM shows")}
+    issues, genre_issues, seen_m, seen_s = [], [], set(), set()
     for it in data:
         local = os.path.normpath(pathmap.to_local("emby", it.get("Path") or ""))
         _items_by_path[local] = it["Id"]
@@ -201,10 +224,17 @@ def sync():
         if not ours:
             issues.append({**base, "type": "unbekannt",
                            "text": "Liegt nicht in einer Scraparr-Bibliothek – Pfadzuordnung prüfen"})
+            gi = _genre_issue(base, it)
+            if gi:
+                genre_issues.append(gi)
             continue
         (seen_m if kind == "movie" else seen_s).add(local)
         base.update(id=ours["id"], title=ours["title"])
-        if ours["status"] != "gescrapt":
+        scraped = ours["status"] == "gescrapt"
+        gi = _genre_issue(base, it, _own_genres(ours) if scraped else None)
+        if gi:
+            genre_issues.append(gi)
+        if not scraped:
             continue
         pid = it.get("ProviderIds") or {}
         emby_tmdb = pid.get("Tmdb") or pid.get("tmdb")
@@ -226,8 +256,10 @@ def sync():
             if p not in seen and r["status"] == "gescrapt":
                 issues.append({"kind": kind, "id": r["id"], "title": r["title"], "path": p, "type": "fehlt",
                                "text": f"Nicht in {name()}", "action": "emby_add"})
+    issues.extend(genre_issues)          # ans Ende, damit sie die übrigen Hinweise nicht verdrängen
     summary = {
         "emby_titel": len(data),
+        "genres": len(genre_issues),
         "abweichungen": sum(i["type"] == "abweichung" for i in issues),
         "fehlt_in_emby": sum(i["type"] == "fehlt" for i in issues),
         "unbekannt": sum(i["type"] == "unbekannt" for i in issues),
@@ -246,7 +278,8 @@ def apply(issues):
     if add:
         media_updated(add, "Created")
         done += len(add)
-    db.log("INFO", f"{name()}-Abgleich: {len(refresh)} Titel neu eingelesen, {len(add)} gemeldet")
+    if refresh or add:
+        db.log("INFO", f"{name()}-Abgleich: {len(refresh)} Titel neu eingelesen, {len(add)} gemeldet")
     return done
 
 
@@ -322,6 +355,17 @@ def set_metadata(item_id, name, overview, provider_ids):
     dto["ProviderIds"] = {**(dto.get("ProviderIds") or {}), **provider_ids}
     locked.add("Name")
     dto["LockedFields"] = sorted(locked)
+    dto["LockData"] = dto.get("LockData", False)
+    _req("POST", f"/Items/{item_id}", json=dto)
+
+
+def set_genres(item_id, names):
+    """Genres setzen und das Feld sperren, damit der Server sie beim nächsten Einlesen nicht wieder mischt.
+    Emby liest GenreItems, Jellyfin Genres – deshalb beides."""
+    dto = _get_item(item_id)
+    dto["Genres"] = list(names)
+    dto["GenreItems"] = [{"Name": g} for g in names]
+    dto["LockedFields"] = sorted(set(dto.get("LockedFields") or []) | {"Genres"})
     dto["LockData"] = dto.get("LockData", False)
     _req("POST", f"/Items/{item_id}", json=dto)
 

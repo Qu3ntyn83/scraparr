@@ -5,7 +5,7 @@ import threading
 
 import httpx
 
-from . import config
+from . import config, genres
 
 API = "https://api.themoviedb.org/3"
 IMG = "https://image.tmdb.org/t/p/"
@@ -204,7 +204,7 @@ def movie(tmdb_id):
         "premiered": d.get("release_date"), "tagline": d.get("tagline") or "",
         "plot": d.get("overview") or "", "runtime": d.get("runtime"),
         "rating": d.get("vote_average"), "votes": d.get("vote_count"),
-        "fsk": fsk, "genres": [g["name"] for g in d.get("genres", [])],
+        "fsk": fsk, "genres": genres.normalize(g["name"] for g in d.get("genres", [])),
         "studios": [s["name"] for s in d.get("production_companies", [])][:5],
         "countries": [c["name"] for c in d.get("production_countries", [])],
         "set": {"name": coll["name"], "tmdb_id": coll["id"]} if coll else None,
@@ -249,7 +249,7 @@ def tv(tmdb_id):
         "year": int(d["first_air_date"][:4]) if d.get("first_air_date") else None,
         "premiered": d.get("first_air_date"), "plot": d.get("overview") or "",
         "status": d.get("status"), "rating": d.get("vote_average"), "votes": d.get("vote_count"),
-        "fsk": fsk, "genres": [g["name"] for g in d.get("genres", [])],
+        "fsk": fsk, "genres": genres.normalize(g["name"] for g in d.get("genres", [])),
         "studios": [n["name"] for n in d.get("networks", [])],
         "tags": [k["name"] for k in d.get("keywords", {}).get("results", [])][:20],
         "cast": cast,

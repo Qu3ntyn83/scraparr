@@ -314,7 +314,16 @@ Einträge, die „außerhalb der Bibliotheken“ oder „fehlen hier“ landen, 
 |---|---|---|---|
 | **Radarr** | TMDB-ID je Filmdatei | Offene/unklare Titel bekommen Radarrs TMDB-ID und werden gescrapt | Abweichende IDs übernehmen |
 | **Sonarr** | TMDB-/TVDB-ID je Serie, Episodennummern | IDs für offene Serien; nicht erkannte Episoden bekommen Sonarrs Nummer; Anime-Serien zählen nach TVDB | Abweichende IDs/Episodennummern übernehmen |
-| **Emby** | Anzeige in Emby: Titel, TMDB-ID, Freigabe, Poster; fehlende Titel | – | Titel in Emby gezielt neu einlesen, fehlende melden |
+| **Emby** | Anzeige in Emby: Titel, TMDB-ID, Freigabe, Poster, Genres; fehlende Titel | – | Titel in Emby gezielt neu einlesen, fehlende melden, Genres vereinheitlichen |
+
+**Genres vereinheitlichen:** Englische Genres (`Adventure`, `War` …) und TMDB-Sammelgenres für Serien
+(`Action & Adventure`, `Sci-Fi & Fantasy`) werden auf eine deutsche Liste abgebildet (`Abenteuer`, `Kriegsfilm`,
+`Action` + `Abenteuer` …), siehe `app/genres.py`. Neu gescrapte Titel bekommen sie direkt in die NFO. Der Emby-Abgleich
+listet alle Titel, deren Genres in Emby davon abweichen – auch solche außerhalb der Scraparr-Bibliotheken. Per Auswahl
+schreibt Scraparr die Genres in Emby (bei eigenen Titeln zusätzlich in die NFO) und **sperrt das Feld Genres**, damit
+Emby es beim nächsten Einlesen nicht wieder mischt. Spätere Genre-Änderungen kommen dadurch nur noch über den Abgleich
+in Emby an. Genres ohne Zuordnung (`Kids`, `Soap`, `War & Politics` …) bleiben unverändert; aktiv nur bei deutscher
+Sprache.
 
 **Emby aktualisieren:** Nach jedem Job werden nur die geänderten Titel in Emby neu eingelesen (Metadaten + Bilder
 ersetzen), neue Titel werden Emby gemeldet – kein kompletter Bibliotheksscan mehr. Umschaltbar auf „ganze Bibliothek“.

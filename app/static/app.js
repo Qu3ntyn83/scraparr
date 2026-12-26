@@ -738,8 +738,8 @@ pollStatus();
 // ------------------------------------------------------------ Abgleich
 const SYS = {
   emby: { get name() { return SRV(); }, get desc() { return `Wie zeigt ${SRV()} deine Titel an? Fehlende, abweichende und nicht eingelesene Einträge.`; },
-          get labels() { return { emby_titel: `Titel in ${SRV()}`, abweichungen: "Abweichungen", fehlt_in_emby: `fehlen in ${SRV()}`, unbekannt: "außerhalb der Bibliotheken" }; },
-          get action() { return `In ${SRV()} neu einlesen / melden`; } },
+          get labels() { return { emby_titel: `Titel in ${SRV()}`, abweichungen: "Abweichungen", fehlt_in_emby: `fehlen in ${SRV()}`, unbekannt: "außerhalb der Bibliotheken", genres: "Genres uneinheitlich" }; },
+          get action() { return `In ${SRV()} neu einlesen / melden / Genres setzen`; } },
   radarr: { name: "Radarr", desc: "TMDB-IDs aus Radarr – keine Raterei bei der Zuordnung.",
             labels: { radarr_filme: "Filme mit Datei", ids_uebernommen: "IDs übernommen", abweichungen: "ID-Abweichungen", fehlt_im_scraper: "fehlen hier", nur_im_scraper: "nur hier" },
             action: "Radarr-ID übernehmen & neu scrapen" },
@@ -747,7 +747,7 @@ const SYS = {
             labels: { sonarr_serien: "Serien", ids_uebernommen: "IDs übernommen", episoden_korrigiert: "Episoden korrigiert", abweichungen: "Abweichungen", fehlt_im_scraper: "fehlen hier", nur_im_scraper: "nur hier" },
             action: "Sonarr-Werte übernehmen & neu scrapen" },
 };
-const TYPE_LABEL = { abweichung: "Abweichung", fehlt: "fehlt", unbekannt: "unbekannt", offen: "offen", episode: "Episode" };
+const TYPE_LABEL = { abweichung: "Abweichung", fehlt: "fehlt", unbekannt: "unbekannt", offen: "offen", episode: "Episode", genres: "Genres" };
 let SYNC = {};
 
 async function loadSync() {
@@ -761,7 +761,7 @@ async function loadSync() {
       ${r.configured ? `<button class="btn small" data-sync="${key}">⟳ Abgleichen</button>` : `<a href="#" data-goto="settings">In den Einstellungen einrichten →</a>`}</div>`;
     if (!r.ts) return `<div class="sync-card">${head}</div>`;
     const chips = Object.entries(def.labels).map(([k, l]) => r.summary && k in r.summary
-      ? `<span class="chip ${["abweichungen", "fehlt_in_emby", "fehlt_im_scraper", "unbekannt"].includes(k) && r.summary[k] ? "warn" : ""}"><b>${r.summary[k]}</b> ${l}</span>` : "").join("");
+      ? `<span class="chip ${["abweichungen", "fehlt_in_emby", "fehlt_im_scraper", "unbekannt", "genres"].includes(k) && r.summary[k] ? "warn" : ""}"><b>${r.summary[k]}</b> ${l}</span>` : "").join("");
     const issues = r.issues || [];
     const rows = issues.map((i, idx) => `<tr class="${i.id ? "clickable" : ""}" data-kind="${i.kind}" data-id="${i.id || ""}">
         <td>${i.action ? `<input type="checkbox" class="sync-chk" data-sys="${key}" data-idx="${idx}">` : ""}</td>

@@ -247,7 +247,7 @@ legend { padding: 0 6px; color: var(--accent); font-weight: 600; }
 .tbadge { display: inline-block; font-size: 10.5px; padding: 0 7px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
 .tbadge.abweichung, .tbadge.episode { background: #4a3812; color: #f1c66f; }
 .tbadge.fehlt, .tbadge.unbekannt { background: #4d2222; color: #f3a29d; }
-.tbadge.offen { background: #2a3a55; color: #9fc0f5; }
+.tbadge.offen, .tbadge.genres { background: #2a3a55; color: #9fc0f5; }
 .sync-foot { display: flex; justify-content: flex-end; gap: 10px; align-items: center; padding: 10px 16px; }
 .sync-empty { padding: 14px 16px; color: var(--muted); }
 .sync-scroll { max-height: 420px; overflow: auto; }

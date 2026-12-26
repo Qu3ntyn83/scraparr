@@ -345,8 +345,45 @@ def job_sync(system):
     return False
 
 
+def _genres_to_nfo(kind, rid, names):
+    """Vereinheitlichte Genres in die eigenen Daten und die NFO übernehmen. -> True, wenn geschrieben."""
+    from . import nfo, paths
+    table = "movies" if kind == "movie" else "shows"
+    r = db.one(f"SELECT * FROM {table} WHERE id=?", (rid,))
+    meta = r.get("meta") if r else None
+    if not isinstance(meta, dict) or r["status"] != "gescrapt" or meta.get("genres") == names:
+        return False
+    meta["genres"] = names
+    try:
+        if kind == "movie":
+            nfo.write_movie(paths.movie_files(r["path"], bool(r["single_folder"]))["nfo"], meta)
+        else:
+            nfo.write_tvshow(paths.show_files(r["folder"])["nfo"], meta)
+    except OSError as e:
+        db.log("WARN", f"Genres: NFO für „{meta.get('title')}“ nicht geschrieben ({e})")
+        return False
+    db.update(table, rid, meta=meta)
+    return True
+
+
+def _apply_genres(issues):
+    """Genres vereinheitlichen: erst die eigene NFO, dann im Medienserver setzen und sperren."""
+    state["total"] = len(issues)
+    written = 0
+    for i in issues:
+        _progress(f"Genres: {i.get('title') or i.get('emby_title') or ''}")
+        if i.get("id"):
+            written += _genres_to_nfo(i["kind"], i["id"], i["genres"])
+        emby.set_genres(i["emby_id"], i["genres"])
+        _step()
+    db.log("INFO", f"{emby.name()}-Abgleich: Genres bei {len(issues)} Titeln gesetzt, {written} NFOs angepasst")
+
+
 def job_sync_apply(system, issues):
     if system == "emby":
+        genre_issues = [i for i in issues if i.get("action") == "emby_genres" and i.get("emby_id")]
+        if genre_issues:
+            _apply_genres(genre_issues)
         emby.apply(issues)
         return False
     ids = arr.apply(system, issues)
