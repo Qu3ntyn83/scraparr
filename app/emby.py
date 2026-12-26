@@ -197,7 +197,8 @@ def _genre_issue(base, it, own=None):
     gescrapten Genres; für Titel, die Scraparr nicht (fertig) kennt, die des Servers selbst."""
     if not genres.active():
         return None
-    have = [g for g in (it.get("Genres") or []) if g]
+    # Emby liefert je nach Version Genres (Namen) oder nur GenreItems (Objekte)
+    have = [g for g in (it.get("Genres") or [x.get("Name") for x in it.get("GenreItems") or []]) if g]
     want = genres.normalize(own) or genres.normalize(have)
     if not want or sorted(have) == sorted(want):
         return None
