@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.6.1 – 29.12.2026
 
 - Pillow 13.0.0 statt 12.3.0, schließt bekannte Sicherheitslücken in der Bildverarbeitung
 - Tests für die Dateinamen-Erkennung und den Start, automatische Prüfung bei jedem Push
