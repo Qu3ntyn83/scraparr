@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.2 – 30.12.2026
+
+- Behoben: Ersetzte Filme wurden Emby/Jellyfin oft nur gemeldet statt neu eingelesen, das Poster blieb dann englisch
+
 ## 1.6.1 – 29.12.2026
 
 - Pillow 13.0.0 statt 12.3.0, schließt bekannte Sicherheitslücken in der Bildverarbeitung

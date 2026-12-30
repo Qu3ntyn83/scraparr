@@ -159,8 +159,10 @@ def notify(paths):
             library_refresh()
             db.log("INFO", f"{name()}: Bibliotheksscan angestoßen")
             return True
-        if not _items_by_path:
-            _build_map()
+        # Immer frisch: Ersetzt Radarr/Sonarr eine Datei, legt der Server den Titel oft mit neuer ID an. Mit einer alten
+        # Liste würde er nur gemeldet statt neu eingelesen und behielte sein selbst geladenes (englisches) Poster.
+        _items_by_path.clear()
+        _build_map()
         known, unknown = [], []
         for p in dict.fromkeys(paths):
             iid = _items_by_path.get(os.path.normpath(p))
