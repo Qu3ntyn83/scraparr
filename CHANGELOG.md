@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.2 – 30.12.2026
+
+- DVD-Abbilder mit der Endung `.img` werden wie `.iso` als Film eingelesen
+
 ## 1.7.1 – 30.12.2026
 
 - Behoben: Beim Ersetzen eines Films blieb ein altes (englisches) Poster im Ordner liegen; Bilder werden dabei jetzt erneuert, von Hand gewählte bleiben

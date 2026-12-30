@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from guessit import guessit
 
 VIDEO_EXT = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".ts", ".m2ts", ".mpg", ".mpeg",
-             ".webm", ".iso", ".divx", ".flv", ".vob", ".ogm", ".3gp"}
+             ".webm", ".iso", ".img", ".divx", ".flv", ".vob", ".ogm", ".3gp"}
 EXTRA_DIRS = {"extras", "featurettes", "behind the scenes", "deleted scenes", "interviews",
               "scenes", "shorts", "trailers", "samples", "sample", "bonus", "specials-extras",
               ".actors", ".deletedbyttm", "@eadir", "#recycle", ".recycle.bin"}

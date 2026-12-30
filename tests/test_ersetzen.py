@@ -60,3 +60,13 @@ def test_alte_papierkorb_eintraege_verschwinden():
     db.execute("INSERT INTO movies (path, folder) VALUES (?,?)", (pfad, ordner))
     scanner.scan_movies(lambda *_: None)
     assert not db.one("SELECT id FROM movies WHERE path=?", (pfad,)) and os.path.exists(pfad)
+
+
+def test_img_abbild_wird_eingelesen():
+    db.init()
+    ordner = os.path.join(config.paths("movie_paths")[0], "127 Hours [2010]")
+    os.makedirs(ordner, exist_ok=True)
+    pfad = os.path.join(ordner, "127.Hours.GERMAN.2010.DL.PAL.DVDR-OldsMan.img")
+    open(pfad, "w").close()
+    row = scanner.scan_movie_path(pfad)
+    assert row and row["single_folder"] and row["guess_year"] == 2010 and "127" in row["guess_title"]
