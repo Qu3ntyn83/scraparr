@@ -7,6 +7,19 @@ und legt alles so ab, dass **Emby oder Jellyfin** (und Kodi) es lokal einliest.
 
 Projektseite: [Scraparr auf powerscripting.de](https://powerscripting.de/projekte/scraparr.html)
 
+![Filmübersicht mit Postern und Status](docs/screenshots/uebersicht.webp)
+
+<details>
+<summary>Weitere Bilder</summary>
+
+![Serie mit Staffeln und Quellen](docs/screenshots/serie.webp)
+
+![Episodenliste](docs/screenshots/episoden.webp)
+
+<img src="docs/screenshots/handy-film.webp" alt="Film auf dem Handy" width="300">
+
+</details>
+
 ## Was er macht
 
 | | Filme | Serien |
@@ -29,7 +42,6 @@ Projektseite: [Scraparr auf powerscripting.de](https://powerscripting.de/projekt
 | **OMDb** | ja (Free: 1.000 Abfragen/Tag) | IMDb-Wertung + Stimmen, Rotten Tomatoes, Metacritic |
 | **OFDb** | nein | FSK der deutschen Fassungen (Kino > Blu-ray > DVD), deutsche Inhaltsangaben |
 | **Wikidata** | nein | FSK und die OFDb-ID zum Film |
-
 | **Trakt** | ja (Client-ID einer kostenlosen API-App) | deutsche Übersetzungen für Filme, Serien und **einzelne Episoden** |
 | **fernsehserien.de** | nein | deutsche Episodentitel und -inhalte, wie sie im deutschen TV/Streaming liefen |
 | **anime-lists** (Fribb) | nein | Anime-Zuordnung AniDB/AniList/MAL/Kitsu/aniSearch ↔ TMDB/TVDB inkl. Staffel und Episodenversatz |
@@ -187,7 +199,7 @@ zum Scrapen vorgemerkt. Die Erkennung arbeitet in Schichten, ohne dass Muster ei
 Muster (`S01E02`, `1x02`, Wörter) → guessit → *einzelne Restzahl* (nach Abzug von Jahr, Auflösung, Codec, Audio, Serientitel:
 `S04 (14)`, `Serie - 14`, `14`) → *Ordnervergleich* (die Zahl, die von Datei zu Datei hochzählt, ist die Folge). Die Staffel kommt aus
 dem Namen oder einem Ordner (`Staffel 04`, `S04`, `4. Staffel`, `Season_4`, `04`), sonst 1. Bei nicht erkannten Dateien zeigt die
-Detailansicht die gefundenen Zahlen. zum Scrapen vorgemerkt. Nach dem Scrapen benennt **Umbenennen** sie nach deinem Muster um (Standard: `Serie - S06E21 - Titel`).
+Detailansicht die gefundenen Zahlen. Nach dem Scrapen benennt **Umbenennen** sie nach deinem Muster um (Standard: `Serie - S06E21 - Titel`).
 
 **Dateien überspringen:** Trailer, Teaser, Featurettes, Zwischendateien (`.part`, `.temp`) und **Samples** werden nie als Film
 oder Episode erfasst – auch nicht, wenn „Sample“ mitten im Namen steht und nur noch Release-Angaben folgen
@@ -372,7 +384,13 @@ app/renamer.py   Umbenennen mit Begleitdateien
 app/jobs.py      Hintergrundjobs, Auto-Lauf, Emby-Refresh
 app/static/      Webfrontend (ohne Build-Schritt)
 data/            SQLite-DB + Thumbnail-Cache (Volume)
+tests/           Tests für Erkennung und Start (laufen in GitHub Actions)
 ```
+
+## Mitarbeiten und Sicherheit
+
+Fehler und Wünsche gern als [Issue](https://github.com/Qu3ntyn83/scraparr/issues), Hinweise zum Entwickeln in [CONTRIBUTING.md](CONTRIBUTING.md),
+Änderungen im [CHANGELOG](CHANGELOG.md). Schwachstellen bitte wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ## Unterstützen
 
@@ -382,6 +400,6 @@ Wenn dir das Projekt hilft und du mir einen Kaffee ausgeben möchtest, freue ich
 
 ## Lizenz
 
-MIT – siehe [LICENSE](LICENSE). Daten von TMDB, TheTVDB, fanart.tv, OMDb, OFDb, Wikidata, Trakt und
+MIT – Torsten Weise, siehe [LICENSE](LICENSE). Daten von TMDB, TheTVDB, fanart.tv, OMDb, OFDb, Wikidata, Trakt und
 fernsehserien.de unterliegen den Nutzungsbedingungen der jeweiligen Anbieter; für TMDB, TVDB, fanart.tv, OMDb
 und Trakt wird ein eigener API-Key benötigt.

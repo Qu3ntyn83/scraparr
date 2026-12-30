@@ -449,7 +449,7 @@ def job_pending():
                     continue
                 if t.get("imdb_id") and not row.get("imdb_id"):
                     db.update("movies", row["id"], imdb_id=t["imdb_id"])
-                changed |= scraper.scrape_movie(row["id"], tmdb_id=t.get("tmdb_id"))
+                changed |= scraper.scrape_movie(row["id"], tmdb_id=t.get("tmdb_id"), renew_art=bool(t.get("replaced")))
             elif t["type"] == "episode":
                 folder = t.get("folder") or scanner.show_folder_of(t["path"])
                 sid = scanner.scan_show_folder(folder)

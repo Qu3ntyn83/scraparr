@@ -406,5 +406,6 @@ def _mark_missing(table, col, seen, roots, require_gone=True):
     for r in db.query(f"SELECT id, {col} FROM {table}"):
         if r[col] in seen or not any(r[col].startswith(x) for x in roots):
             continue
-        if not require_gone or not os.path.exists(r[col]):
+        im_papierkorb = any(parser.TRASH_DIR.match(p) for p in r[col].split(os.sep))    # von früher noch eingelesen
+        if not require_gone or im_papierkorb or not os.path.exists(r[col]):
             db.execute(f"DELETE FROM {table} WHERE id=?", (r["id"],))

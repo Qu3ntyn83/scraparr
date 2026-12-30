@@ -98,8 +98,12 @@ def mentions_trailer(path: str) -> bool:
     return bool(TRAILER_TOKEN.search(os.path.splitext(os.path.basename(path))[0]))
 
 
+# Papierkörbe von Radarr/Sonarr, NAS und Windows. Das Sonderzeichen vorn ist Pflicht, damit der Film „Trash“ bleibt.
+TRASH_DIR = re.compile(r"^[!#$~_]+\s*(trash|recycle|papierkorb)", re.I)
+
+
 def skip_dir(name: str) -> bool:
-    return name.lower() in EXTRA_DIRS or name.startswith(".") or name.startswith("@")
+    return name.lower() in EXTRA_DIRS or bool(TRASH_DIR.match(name)) or name.startswith(".") or name.startswith("@")
 
 
 def _clean_title(t):
