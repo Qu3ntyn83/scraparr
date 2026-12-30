@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.7.3 – 30.12.2026
+
+- Behoben: Bilder werden bei jedem Import aus Radarr erneuert, auch wenn die alte Datei vorher von Hand gelöscht wurde; von Hand gewählte bleiben
+
 ## 1.7.2 – 30.12.2026
 
 - DVD-Abbilder mit der Endung `.img` werden wie `.iso` als Film eingelesen

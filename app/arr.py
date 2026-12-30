@@ -395,7 +395,7 @@ def parse_webhook(system, payload):
                 if old.get("path"):
                     tasks.append({"type": "rename", "old": pathmap.to_local("radarr", old["path"]), "new": new})
             tasks.append({"type": "movie", "path": new, "tmdb_id": movie.get("tmdbId") or None,
-                          "imdb_id": movie.get("imdbId") or None, "replaced": bool(payload.get("deletedFiles"))})
+                          "imdb_id": movie.get("imdbId") or None, "renew_art": True})
         elif ev == "Rename":
             for f in payload.get("renamedMovieFiles") or []:
                 tasks.append({"type": "rename", "old": pathmap.to_local("radarr", f.get("previousPath")),

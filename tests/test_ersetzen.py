@@ -38,8 +38,9 @@ def test_bilder_werden_beim_ersetzen_erneuert(monkeypatch):
         jobs.enqueue(tasks)
         assert jobs.job_pending()
     open(poster, "w").write("englisch")
-    webhook([])                                            # neuer Film: vorhandenes Bild bleibt wie bisher
-    assert open(poster).read() == "englisch"
+    webhook([])                                            # alte Datei vorher von Hand gelöscht: Radarr meldet kein Ersetzen
+    assert open(poster).read() == "http://x/de.jpg"
+    open(poster, "w").write("englisch")
     webhook([{"path": os.path.join(ordner, "alt.mkv")}])
     assert open(poster).read() == "http://x/de.jpg" and not any(trailer)
     row = db.one("SELECT id FROM movies WHERE path=?", (film,))

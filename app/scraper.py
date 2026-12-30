@@ -381,7 +381,7 @@ def resolve_movie_id(m):
 
 
 def scrape_movie(movie_id, tmdb_id=None, force=False, auto=False, renew_art=False):
-    """renew_art: vorhandene Bilder ersetzen, aber nicht den Trailer (Datei wurde durch Radarr ersetzt: Der Medienserver
+    """renew_art: vorhandene Bilder ersetzen, aber nicht den Trailer (Radarr hat eine Datei importiert: Der Medienserver
     legt den Titel dann neu an und übernimmt, was im Ordner liegt, auch ein altes englisches Poster)."""
     m = db.one("SELECT * FROM movies WHERE id=?", (movie_id,))
     if not m:
